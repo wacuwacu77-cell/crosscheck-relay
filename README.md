@@ -1,8 +1,8 @@
 # Crosscheck Relay
 
-Crosscheck Relay는 여러 AI 코딩 도구가 역할을 나누어 일하고 서로의 결과를 검증하도록 안내하는 스킬입니다. Claude Code와 Codex에 설치해 사용하며, 코드 작성은 GitHub Copilot에 맡깁니다. 이름은 결과를 교차 검증(crosscheck)하며 작업을 이어받는다(relay)는 뜻입니다.
+**한국어** | [English](README.en.md)
 
-> **In English:** A skill for Claude Code and Codex that splits work across AI coding tools, keeps the writer separate from the reviewers, and records enough state to resume safely after usage limits. The documentation is in Korean.
+Crosscheck Relay는 여러 AI 코딩 도구가 역할을 나누어 일하고 서로의 결과를 검증하도록 안내하는 스킬입니다. Claude Code와 Codex에 설치해 사용하며, 코드 작성은 GitHub Copilot에 맡깁니다. 이름은 결과를 교차 검증(crosscheck)하며 작업을 이어받는다(relay)는 뜻입니다.
 
 직접 사용하며 만든 스킬이라 모델 이름과 역할 배정이 제작자의 환경에 맞춰져 있습니다. 설치한 뒤 [모델 설정](#설치)을 본인의 환경에 맞게 고쳐 사용하세요.
 
@@ -20,17 +20,14 @@ AI 에이전트 하나에 조사, 구현, 검증을 모두 맡기면 다음 문�
 ## 작동 방식
 
 ```mermaid
-flowchart LR
+flowchart TD
     A[요청] --> B[필요한 역할만 선택]
-    B --> C[research<br/>조사]
-    C --> D[plan<br/>계획]
-    D --> E[challenge<br/>계획 반박]
-    E --> F{사용자 승인}
-    F --> G[implement<br/>Copilot이 작성]
-    G --> H[test<br/>시험]
-    H --> I[verify<br/>Claude가 검증]
-    I --> J[audit1 · audit2<br/>고위험 작업 감사]
-    J --> K[완료 보고]
+    B --> C[조사와 계획<br/>research · plan · challenge]
+    C --> D{사용자 승인}
+    D --> E[Copilot이 작성<br/>implement]
+    E --> F[시험과 검증<br/>test · verify]
+    F --> G[고위험 작업 감사<br/>audit1 · audit2]
+    G --> H[완료 보고]
 ```
 
 그림은 모든 역할을 사용하는 경우입니다. 실제로는 작업에 필요한 역할만 고릅니다. 예를 들어 단순 조회는 바로 답하고, 동작이 바뀌지 않는 작은 수정은 작성과 시험만 진행합니다.
@@ -76,7 +73,7 @@ Python 3.10 이상이 필요하며, Windows의 Python 3.13에서만 시험했습
 ```powershell
 $dest = "$HOME\.claude\skills\crosscheck-relay"
 New-Item -ItemType Directory -Force $dest | Out-Null
-Get-ChildItem -File | Where-Object { ($_.Extension -in '.md', '.py' -or $_.Name -eq 'stages.json') -and $_.Name -notmatch '^(README\.md|test_.*|smoke_handoff\.py)$' } | Copy-Item -Destination $dest
+Get-ChildItem -File | Where-Object { ($_.Extension -in '.md', '.py' -or $_.Name -eq 'stages.json') -and $_.Name -notmatch '^(README.*|test_.*|smoke_handoff\.py)$' } | Copy-Item -Destination $dest
 ```
 
 **2. 필요하면 역할 파일을 복사합니다.** `agents/claude/*.md`는 `~/.claude/agents/`에, `agents/codex/*.toml`은 `~/.codex/agents/`에 넣습니다.
